@@ -53,7 +53,7 @@ import com.lostf1sh.pixelplayeross.data.repository.TransitionRepository
 import com.lostf1sh.pixelplayeross.data.repository.TransitionRepositoryImpl
 import com.lostf1sh.pixelplayeross.data.repository.FolderTreeBuilder
 import com.lostf1sh.pixelplayeross.data.stream.AudioStreamResolver
-import com.lostf1sh.pixelplayeross.data.stream.LocalHttpAudioStreamResolver
+import com.lostf1sh.pixelplayeross.data.stream.NewPipeAudioStreamResolver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -129,7 +129,7 @@ object AppModule {
     @Singleton
     @Provides
     fun provideAudioStreamResolver(): AudioStreamResolver =
-        LocalHttpAudioStreamResolver(BuildConfig.AUDIO_STREAM_BASE_URL)
+        NewPipeAudioStreamResolver()
 
     @Singleton
     @Provides

@@ -15,6 +15,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.lostf1sh.pixelplayeross.data.diagnostics.AdvancedPerformanceDiagnosticsController
 import com.lostf1sh.pixelplayeross.data.media.SongMetadataEditor
+import com.lostf1sh.pixelplayeross.data.network.OkHttpDownloader
 import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
 import com.lostf1sh.pixelplayeross.data.playlist.M3uSyncCoordinator
 import com.lostf1sh.pixelplayeross.data.repository.ArtistImageRepository
@@ -32,6 +33,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import org.schabi.newpipe.extractor.NewPipe
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -83,6 +86,9 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
     @Inject
     lateinit var songMetadataEditor: dagger.Lazy<SongMetadataEditor>
 
+    @Inject
+    lateinit var okHttpClient: dagger.Lazy<OkHttpClient>
+
     private val startupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
@@ -126,6 +132,8 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
         } else {
             Timber.plant(ReleaseTree())
         }
+
+        NewPipe.init(OkHttpDownloader(okHttpClient.get()))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(

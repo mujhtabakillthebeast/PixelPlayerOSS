@@ -1,7 +1,12 @@
 package com.lostf1sh.pixelplayeross.data.stream
 
+import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.schabi.newpipe.extractor.stream.DeliveryMethod
+import org.schabi.newpipe.extractor.stream.StreamInfo
 
 data class ResolvedAudioStream(
     val url: String,
@@ -10,6 +15,24 @@ data class ResolvedAudioStream(
 
 interface AudioStreamResolver {
     suspend fun resolve(streamId: String): ResolvedAudioStream
+}
+
+/** Accepts a YouTube video ID or a full stream page URL. */
+class NewPipeAudioStreamResolver : AudioStreamResolver {
+    override suspend fun resolve(streamId: String): ResolvedAudioStream =
+        withContext(Dispatchers.IO) {
+            require(streamId.isNotBlank()) { "Audio stream ID cannot be blank" }
+            val pageUrl = if (streamId.startsWith("https://")) {
+                streamId
+            } else {
+                "https://www.youtube.com/watch?v=$streamId"
+            }
+            val best = StreamInfo.getInfo(pageUrl).audioStreams
+                .filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
+                .maxByOrNull { if (it.averageBitrate > 0) it.averageBitrate * 1000 else it.bitrate }
+                ?: throw IOException("No playable audio stream for $streamId")
+            ResolvedAudioStream(url = best.content)
+        }
 }
 
 class LocalHttpAudioStreamResolver(
